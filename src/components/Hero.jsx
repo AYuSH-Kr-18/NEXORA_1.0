@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom'
 import { fest } from '../data/event.js'
 import { now, isFrozen, frozenT, T, shouldPlayIntro, markIntroSeen, reducedMotion } from '../lib/clock.js'
 import { setIntro } from '../lib/intro.js'
-import FluidCanvas from './FluidCanvas.jsx'
-import { bgMode } from './SilkCanvas.jsx'
+import ViceScene from './ViceScene.jsx'
+import { heroProgress } from '../gl/vice.js'
 import Loader from './Loader.jsx'
-import Palms from './Palms.jsx'
 import { unlock } from '../lib/achievements.js'
 import './hero.css'
 
@@ -25,6 +24,7 @@ export default function Hero() {
   const [t, setT] = useState(() => (intro ? (isFrozen ? frozenT : 0) : 1e9))
   const [skipped, setSkipped] = useState(false)
   const heroRef = useRef(null)
+  const chapRefs = useRef([])
   const countdown = useCountdown(fest.startsAt, isFrozen)
 
   // drive the intro timeline
@@ -45,58 +45,73 @@ export default function Hero() {
     return () => { document.body.style.overflow = '' }
   }, [tt < T.hudStart])
 
-  // scroll: title drifts and fades
+  // scroll: the hero is a tall track; --p (0..1) drives the title, and each fact
+  // gets its own moment on screen while the camera drives into the city
   useEffect(() => {
     const el = heroRef.current
-    const on = () => { const k = Math.min(1, scrollY / innerHeight); el.style.setProperty('--k', k.toFixed(3)); if (k > 0.8) unlock('tour') }
-    on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on)
+    const on = () => {
+      const p = heroProgress(el)
+      el.style.setProperty('--p', p.toFixed(4))
+      chapRefs.current.forEach((c, i) => {
+        if (!c) return
+        const d = p - (0.17 + i * 0.115) // all five done by ~0.7, before the next section slides in
+        c.style.opacity = Math.min(1, Math.max(0, (0.075 - Math.abs(d)) / 0.03)).toFixed(3)
+        c.style.setProperty('--d', d.toFixed(4))
+      })
+      if (p > 0.8) unlock('tour')
+    }
+    on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on) }
   }, [])
 
   const skip = () => { setSkipped(true); markIntroSeen() }
 
   return (
-    <section className={`hero ${hudIn ? 'is-in' : ''}`} ref={heroRef} aria-label={`${fest.name} ${fest.year}`}>
-      {bgMode() !== 'silk' && <FluidCanvas intro={intro && !skipped} revealed={tt >= T.revealStart} />}
+    <section className={`hero ${hudIn ? 'is-in' : ''}`} ref={heroRef} aria-label={`${fest.name} ${fest.version}`}>
+      <ViceScene heroRef={heroRef} intro={intro && !skipped} revealed={tt >= T.revealStart} />
       {intro && tt < T.loaderOut + 400 && <Loader t={tt} onSkip={skip} />}
 
-      {new URLSearchParams(location.search).get('bg') !== 'b' && <Palms className={tt >= T.revealEnd - 300 ? 'is-in' : ''} />}
+      <div className="hero__stage">
+        <div className="hero__inner">
+          <h1 className="hero__title">
+            <span className="hero__line display">{fest.name.split('').map((c, i) => <span key={i} style={{ '--i': i }}>{c}</span>)}</span>
+            <span className="hero__line hero__line--ver display">{fest.version.split('').map((c, i) => <span key={i} style={{ '--i': i + 6 }}>{c}</span>)}</span>
+            <span className="hero__script script">{fest.edition}</span>
+          </h1>
+        </div>
 
-      <div className="hero__inner">
-        <h1 className="hero__title">
-          <span className="hero__line display">{'TECHNO'.split('').map((c, i) => <span key={i} style={{ '--i': i }}>{c}</span>)}</span>
-          <span className="hero__line display">{'GAMING'.split('').map((c, i) => <span key={i} style={{ '--i': i + 6 }}>{c}</span>)}</span>
-          <span className="hero__script script">{fest.edition}</span>
-          <span className="sr-only">{fest.year}</span>
-        </h1>
-
-        <div className="hero__strip">
-          <i className="hero__corner hero__corner--l" />
+        <ol className="hero__chapters">
           {fest.heroInfo.map((x, i) => (
-            <div key={x.k} className="hero__info" style={{ '--d': i + 3 }}>
-              <span className="mono hero__k">{x.k}</span>
-              <span className="mono hero__v">{i === 0 && <b className="hero__dot" />}{x.v}</span>
-            </div>
+            <li key={x.k} ref={(n) => { chapRefs.current[i] = n }} className={`hero__chap hero__chap--${i % 2 ? 'r' : 'l'}`} style={{ opacity: 0 }}>
+              <span className="mono hero__k">{String(i + 1).padStart(2, '0')} / {x.k}</span>
+              <b className="display hero__big">{x.v}</b>
+            </li>
           ))}
-          <i className="hero__corner hero__corner--r" />
-        </div>
-      </div>
+          <li ref={(n) => { chapRefs.current[fest.heroInfo.length] = n }} className="hero__chap hero__chap--c" style={{ opacity: 0 }}>
+            <span className="mono hero__k">Organised by</span>
+            <b className="display hero__big hero__org">
+              <img src={fest.organiserLogo} alt="" width="276" height="320" />{fest.organiserShort}
+            </b>
+          </li>
+        </ol>
 
-      <div className="hero__bl hud-fade" style={{ '--d': 7 }}>
-        <a href="#briefing" className="hero__down" aria-label="Scroll to briefing">
-          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-        </a>
-        <p className="mono">{fest.tagline}</p>
-      </div>
-
-      <div className="hero__br hud-fade" style={{ '--d': 8 }}>
-        <div className="hero__count frame">
-          <span className="mono hero__k">Starts in</span>
-          <span className="mono hero__cd">{countdown}</span>
-          <span className="stars mono" aria-label="Wanted level 3 of 5">★★★<span className="off">★★</span></span>
+        <div className="hero__bl hud-fade" style={{ '--d': 7 }}>
+          <a href="#briefing" className="hero__down" aria-label="Scroll to briefing">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+          </a>
+          <p className="mono"><b>Scroll to drive in</b><br />{fest.tagline}</p>
         </div>
-        <div className="hero__ctas">
-          <Link to="/register" className="btn btn--hot">Start the heist</Link>
-          <a href="#missions" className="btn">View missions ↓</a>
+
+        <div className="hero__br hud-fade" style={{ '--d': 8 }}>
+          <div className="hero__count frame">
+            <span className="mono hero__k">Starts in</span>
+            <span className="mono hero__cd">{countdown}</span>
+            <span className="stars mono" aria-label="Wanted level 3 of 5">★★★<span className="off">★★</span></span>
+          </div>
+          <div className="hero__ctas">
+            <Link to="/register" className="btn btn--hot">Start the heist</Link>
+            <a href="#missions" className="btn">View missions ↓</a>
+          </div>
         </div>
       </div>
     </section>

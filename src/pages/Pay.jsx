@@ -86,7 +86,7 @@ export default function Pay() {
     <main className="flow">
       <div className="wrap">
         <header className="flow__head">
-          <span className="mono flow__kicker">{fest.name} {fest.year} · Payment</span>
+          <span className="mono flow__kicker">{fest.name} {fest.version} · Payment</span>
           <h1 className="display flow__title sunset-text">Pay the buy-in</h1>
           <p className="flow__sub">Registration <strong className="mono" style={{ fontSize: 14 }}>{reg.id}</strong> is saved. Pay the exact amount below, then submit the UTR and a screenshot for verification.</p>
         </header>

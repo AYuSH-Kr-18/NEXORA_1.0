@@ -1,14 +1,17 @@
 // ============================================================================
-//  TECHNOGAMING — the ONE file to edit.
+//  NEXORA 1.0 — the ONE file to edit.
 //  Every name, date, venue, fee, prize, rule and contact on the site comes
 //  from here. Values marked TODO are placeholders: replace before going live.
 // ============================================================================
 
 export const fest = {
-  name: 'TECHNOGAMING',
+  name: 'NEXORA',
+  version: '1.0',                       // shown next to the name everywhere (NEXORA 1.0)
   year: '2027',
   edition: 'Sunset Edition',            // script accent under the title
   organiser: 'RAIoT Club',               // TODO: your club / department name
+  organiserShort: 'RAIoT',               // big name on the hero's "Organised by" frame
+  organiserLogo: '/raiot-logo.png',      // file in /public
   college: 'Your University Name',       // TODO
   tagline: 'Two days. Four missions. One city of gamers and builders.',
   // ISO times with timezone so the countdown is correct everywhere
@@ -18,7 +21,7 @@ export const fest = {
   registrationClosesAt: '2027-02-15T23:59:00+05:30', // TODO
   prizePoolLabel: '₹2,00,000',
   about: [
-    'Technogaming is the university\'s two-day fest where esports squads and hardware hackers share one map.',
+    'NEXORA 1.0 is the university\'s two-day fest where esports squads and hardware hackers share one map.',
     'Pick a mission, build your crew, and play it out on campus. Cash prizes, certificates, and bragging rights for every winner.',
   ],
   heroInfo: [

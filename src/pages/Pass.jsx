@@ -43,7 +43,7 @@ function Lookup() {
     <main className="flow">
       <div className="wrap" style={{ maxWidth: 760 }}>
         <header className="flow__head">
-          <span className="mono flow__kicker">{fest.name} {fest.year} · Mission pass</span>
+          <span className="mono flow__kicker">{fest.name} {fest.version} · Mission pass</span>
           <h1 className="display flow__title sunset-text">Find my pass</h1>
           <p className="flow__sub">Enter your registration ID (TG27-XXXXXX), the leader's mobile number or email.</p>
         </header>
@@ -114,7 +114,7 @@ function Ticket({ id }) {
           <i className="ticket__foil" aria-hidden="true" />
           <div className="ticket__main">
             <div className="ticket__brand">
-              <h2 className="ticket__fest">{fest.name}<span className="script">{fest.year}</span></h2>
+              <h2 className="ticket__fest">{fest.name}<span className="script">{fest.version}</span></h2>
               <Chip status={reg.status} />
             </div>
             <div>

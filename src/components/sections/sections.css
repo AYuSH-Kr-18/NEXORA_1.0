@@ -1,5 +1,6 @@
 /* ---------- Shared section shell ---------- */
-.home-sections { position: relative; z-index: 2; --muted: rgba(255, 246, 236, 0.74); --pad-sec: clamp(64px, 9vw, 120px); }
+/* rises over the still-pinned hero so the city keeps driving behind the first section */
+.home-sections { position: relative; z-index: 4; margin-top: -70vh; margin-top: -70svh; --muted: rgba(255, 246, 236, 0.74); --pad-sec: clamp(64px, 9vw, 120px); }
 .sec { position: relative; padding: var(--pad-sec) 0; background: linear-gradient(180deg, rgba(30, 12, 52, 0.9) 0%, rgba(11, 6, 20, 0.93) 46%, rgba(11, 6, 20, 0.95) 100%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid rgba(255, 122, 61, 0.22); isolation: isolate; }
 .sec:nth-child(odd):not(.sec--clear) { background: linear-gradient(180deg, rgba(11, 6, 20, 0.94) 0%, rgba(11, 6, 20, 0.93) 62%, rgba(58, 18, 70, 0.9) 100%); }
 /* cheap CRT scanlines + grain-ish dither over every section */
