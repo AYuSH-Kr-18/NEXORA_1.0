@@ -16,7 +16,7 @@ export default function Footer() {
         <div className="footer__cols">
           <div>
             <p className="mono footer__k">Event</p>
-            <p>{fest.name} {fest.year}<br />{fest.dateLabel}<br />{fest.college}</p>
+            <p>{fest.name} {fest.version}<br />{fest.dateLabel}<br />{fest.college}</p>
           </div>
           <div>
             <p className="mono footer__k">Jump to</p>
@@ -53,7 +53,7 @@ function CompactFooter() {
     <footer className="footer footer--compact">
       <div className="wrap">
         <div className="footer__bar">
-          <Link to="/" className="footer__brand"><span className="display">{fest.name}</span><span className="script">{fest.year.slice(2)}</span></Link>
+          <Link to="/" className="footer__brand"><span className="display">{fest.name}</span><span className="script">{fest.version}</span></Link>
           <span className="mono footer__meta">{fest.dateLabel} · {fest.college}</span>
           <nav className="footer__inline" aria-label="Footer">
             <Link to="/#missions">Missions</Link>

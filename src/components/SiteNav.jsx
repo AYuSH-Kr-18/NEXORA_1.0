@@ -32,7 +32,7 @@ export default function SiteNav() {
     <header className={`sitenav ${hud ? 'is-in' : ''} ${open ? 'is-open' : ''}`}>
       <div className="sitenav__left hud-item" style={{ '--d': 0 }}>
         <Link to="/" className="sitenav__brand" aria-label={`${fest.name} home`}>
-          <span className="display">{fest.name}</span><span className="script">{fest.year.slice(2)}</span>
+          <span className="display">{fest.name}</span><span className="script">{fest.version}</span>
         </Link>
         <div className="sitenav__progress" aria-hidden="true">
           <div className="sitenav__bar"><i style={{ width: pct + '%' }} /></div>

@@ -154,7 +154,7 @@ export default function Register() {
     <main className="flow">
       <div className="wrap">
         <header className="flow__head">
-          <span className="mono flow__kicker">{fest.name} {fest.year} · Registration</span>
+          <span className="mono flow__kicker">{fest.name} {fest.version} · Registration</span>
           <h1 className="display flow__title sunset-text">Mission setup</h1>
           <p className="flow__sub">Pick your missions, add your gang, then pay with any UPI app. Registration closes 15 Feb.</p>
         </header>

@@ -4,7 +4,6 @@
 const params = new URLSearchParams(location.search)
 export const frozenT = params.has('t') ? Number(params.get('t')) : null
 export const isFrozen = frozenT !== null
-export const scriptedTrail = params.get('trail') === '1'
 const t0 = performance.now()
 export const now = () => (isFrozen ? frozenT : performance.now() - t0)
 
@@ -22,7 +21,6 @@ export function markIntroSeen() { try { sessionStorage.setItem('tg27.introSeen',
 export const T = {
   loaderEnd: 2600,    // progress hits 100%
   loaderOut: 3000,    // loader text gone
-  rippleStart: 2700,  // liquid starts rising in the dark
   revealStart: 3500,  // sunset bleeds through
   revealEnd: 4700,
   hudStart: 4300,     // HUD stagger begins
