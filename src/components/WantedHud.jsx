@@ -9,7 +9,7 @@ export default function WantedHud() {
   const { hud } = useIntro()
   const [shown, setShown] = useState(null)
   useEffect(() => {
-    if (!event) return
+    if (!event || event.quiet) return
     setShown(event)
     const id = setTimeout(() => setShown(null), event.kind === 'busted' ? 2600 : 3200)
     return () => clearTimeout(id)

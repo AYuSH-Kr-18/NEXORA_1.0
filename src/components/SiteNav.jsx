@@ -5,7 +5,7 @@ import { useIntro } from '../lib/intro.js'
 import './sitenav.css'
 
 const links = [
-  { to: '/#missions', label: 'Missions' },
+  { to: '/missions', label: 'Missions' },
   { to: '/#schedule', label: 'Schedule' },
   { to: '/#venue', label: 'Venue' },
   { to: '/#prizes', label: 'Prizes' },
@@ -45,7 +45,7 @@ export default function SiteNav() {
         ))}
       </nav>
       <div className="sitenav__cta hud-item" style={{ '--d': 2 }}>
-        <Link to="/register" className="btn btn--sm btn--hot">Register</Link>
+        <Link to="/register" className="btn btn--sm btn--hot">Join the crew</Link>
         <button className="sitenav__menu btn btn--sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? 'Close' : 'Menu'}
         </button>

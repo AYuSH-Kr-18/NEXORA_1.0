@@ -11,12 +11,15 @@ const MSG = {
 let state = { level: Number((() => { try { return sessionStorage.getItem(KEY) } catch { return 0 } })() || 0), event: null }
 const subs = new Set()
 const emit = () => subs.forEach((f) => f())
+// while a mission transition plays, its title card shows the wanted change itself
+let quiet = false
+export const setQuiet = (q) => { quiet = q }
 
 /** Raise the wanted level to `to` (never lowers it). */
 export function raise(to) {
   if (to <= state.level) return
   try { sessionStorage.setItem(KEY, String(to)) } catch {}
-  state = { level: to, event: { kind: 'wanted', level: to, msg: MSG[to], id: Date.now() } }
+  state = { level: to, event: { kind: 'wanted', level: to, msg: MSG[to], id: Date.now(), quiet } }
   emit()
 }
 /** Show a red/blue "BUSTED!" toast (used for form errors). */

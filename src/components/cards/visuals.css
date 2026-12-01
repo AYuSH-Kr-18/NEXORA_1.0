@@ -1,0 +1,91 @@
+/* visuals */
+.vis { display: block; width: 100%; height: 100%; font-family: var(--f-mono); }
+.vis__mono { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.14em; fill: rgba(255, 246, 236, 0.78); }
+.vis__big { font-size: 18px; letter-spacing: 0.2em; }
+.vis__dim { fill: rgba(255, 246, 236, 0.5); font-size: 11px; }
+.vis__gold { fill: var(--gold); }
+.vis__disp { font-family: var(--f-display); font-size: 24px; fill: var(--cream); }
+.vis__tile { fill: rgba(255, 246, 236, 0.05); stroke: rgba(255, 246, 236, 0.14); }
+.vis__site { fill: rgba(255, 246, 236, 0.03); stroke: rgba(255, 246, 236, 0.45); stroke-width: 2.5; }
+.vis__route { fill: none; stroke: var(--pink); stroke-width: 4; stroke-dasharray: 9 10; animation: dash 1.4s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -38; } }
+.vis__plate rect { fill: rgba(232, 70, 111, 0.18); stroke: var(--rose); stroke-width: 3.5; animation: plate 2.4s ease-in-out infinite; }
+@keyframes plate { 50% { fill: rgba(232, 70, 111, 0.32); } }
+.vis__plateA { font-size: 82px; fill: var(--rose); }
+.vis__spike { fill: var(--gold); animation: blink 0.9s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
+.vis__siteB { fill: none; stroke: rgba(255, 246, 236, 0.35); stroke-width: 2; stroke-dasharray: 8 7; }
+.trk__shadow, .trk__kerbBase, .trk__kerb, .trk__road, .trk__line { fill: none; stroke-linejoin: round; }
+.trk__shadow { stroke: rgba(0, 0, 0, 0.45); stroke-width: 70; }
+.trk__kerbBase { stroke: var(--cream); stroke-width: 52; }
+.trk__kerb { stroke: var(--rose); stroke-width: 52; stroke-dasharray: 9 9; }
+.trk__road { stroke: #2a1638; stroke-width: 42; }
+.trk__line { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 10 9; opacity: 0.85; animation: dash 1.2s linear infinite reverse; }
+.trk__start .a { fill: var(--cream); } .trk__start .b { fill: #13061f; }
+.trk__turn circle { fill: #13061f; stroke: var(--teal); stroke-width: 2.5; }
+.trk__turn text { font-family: var(--f-mono); font-size: 11px; font-weight: 700; fill: var(--cream); }
+.trk__car rect { fill: var(--teal); stroke: #13061f; stroke-width: 1.5; }
+.trk__car .trk__glass { fill: #13061f; stroke: none; }
+@media (prefers-reduced-motion: reduce) { .vis * { animation: none !important; } }
+
+
+/* BGMI drop map */
+.bg__grid path { stroke: rgba(255, 246, 236, 0.07); stroke-width: 1; }
+.bg__island { fill: #3a1450; stroke: rgba(255, 197, 107, 0.55); stroke-width: 2.5; }
+.bg__inland { fill: #4d1a5e; }
+.bg__road { fill: none; stroke: rgba(255, 246, 236, 0.22); stroke-width: 4; stroke-linecap: round; }
+.bg__town { fill: rgba(255, 246, 236, 0.45); }
+.bg__flight { fill: none; stroke: var(--cream); stroke-width: 2.5; stroke-dasharray: 12 8; opacity: 0.8; animation: dash 1.6s linear infinite reverse; }
+.bg__plane { transform-box: view-box; animation: bgFly 9s linear infinite; }
+@keyframes bgFly { from { transform: translate(-40px, 40px) rotate(23.1deg); } to { transform: translate(640px, 330px) rotate(23.1deg); } }
+.bg__plane path { fill: none; stroke: var(--cream); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.bg__safe { fill: rgba(255, 246, 236, 0.07); stroke: var(--cream); stroke-width: 2.5; }
+.bg__blue { fill: none; stroke: var(--teal); stroke-width: 6; opacity: 0.9; transform-box: view-box; transform-origin: 300px 200px; animation: bgZone 8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes bgZone { 0% { transform: scale(1); opacity: 0; } 8% { opacity: 0.9; } 85% { transform: scale(0.36); opacity: 0.9; } 100% { transform: scale(0.34); opacity: 0; } }
+.bg__pin path, .bg__pin rect, .bg__pin circle { fill: var(--gold); }
+.bg__pin { animation: bgPin 2s ease-in-out infinite; }
+@keyframes bgPin { 50% { transform: translate(262px, 162px); } }
+.bg__hud rect { fill: rgba(11, 6, 20, 0.7); stroke: rgba(255, 246, 236, 0.2); }
+.bg__hud text { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; fill: var(--cream); }
+.bg__hud .bg__coord { font-size: 10px; fill: rgba(255, 246, 236, 0.5); }
+
+/* Free Fire BOOYAH */
+.ff__rays { fill: rgba(255, 246, 236, 0.06); transform-box: view-box; transform-origin: 300px 200px; animation: ffSpin 40s linear infinite; }
+@keyframes ffSpin { to { transform: rotate(360deg); } }
+.ff__floor { fill: rgba(11, 6, 20, 0.72); }
+.ff__rank path { fill: var(--gold); stroke: #13061f; stroke-width: 3; }
+.ff__rank text { font-family: var(--f-display); font-size: 30px; fill: #13061f; }
+.ff__booyah { font-family: var(--f-display); font-size: 96px; fill: var(--gold); stroke: #13061f; stroke-width: 8; paint-order: stroke fill; letter-spacing: 0.02em; }
+.ff__title { transform-box: view-box; transform-origin: 300px 150px; animation: ffPop 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+@keyframes ffPop { 0% { transform: scale(0.6); opacity: 0; } 12%, 88% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.04); opacity: 0; } }
+.ff__sub { font-family: var(--f-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.22em; fill: var(--cream); filter: drop-shadow(0 1.5px 0 #13061f) drop-shadow(0 0 4px rgba(19, 6, 31, 0.9)); }
+.ff__card { fill: rgba(26, 11, 46, 0.85); stroke: rgba(255, 197, 107, 0.35); }
+.ff__name { font-family: var(--f-display); font-size: 18px; fill: var(--cream); }
+.ff__kills { font-family: var(--f-display); font-size: 18px; fill: var(--pink); }
+.ff__kills tspan { font-family: var(--f-mono); font-size: 9px; fill: rgba(255, 246, 236, 0.5); }
+.ff__barBg { fill: rgba(255, 246, 236, 0.1); }
+.ff__bar { fill: var(--gold); transform-box: fill-box; transform-origin: left; animation: ffBar 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; animation-delay: calc(0.3s + var(--i) * 0.12s); }
+@keyframes ffBar { 0% { transform: scaleX(0); } 40%, 90% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0.4; } }
+
+/* Plane cockpit + leveler */
+.pl__bezel { fill: #0b0614; stroke: rgba(255, 246, 236, 0.25); stroke-width: 2; }
+.pl__horizon { transform-box: view-box; transform-origin: 140px 190px; animation: plBank 6s ease-in-out infinite; }
+@keyframes plBank { 0%, 100% { transform: rotate(-16deg) translateY(10px); } 50% { transform: rotate(14deg) translateY(-12px); } }
+.pl__ground { fill: #3a1450; }
+.pl__line { stroke: var(--cream); stroke-width: 2.5; }
+.pl__pitch { stroke: rgba(255, 246, 236, 0.85); stroke-width: 2; }
+.pl__tick { stroke: rgba(255, 246, 236, 0.6); stroke-width: 1.5; }
+.pl__tick.is-big { stroke-width: 3; stroke: var(--cream); }
+.pl__wings { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; }
+.pl__dot { fill: var(--gold); }
+.pl__sun { fill: #ffd27a; opacity: 0.9; }
+.pl__runway { fill: #241034; }
+.pl__gate { transform-box: view-box; transform-origin: 428px 240px; animation: plGate 2.6s cubic-bezier(0.55, 0, 1, 0.45) infinite; }
+@keyframes plGate { 0% { transform: scale(0.35); opacity: 0; } 15% { opacity: 1; } 85% { transform: scale(3.2); opacity: 1; } 100% { transform: scale(4); opacity: 0; } }
+.pl__pylon { stroke: var(--gold); stroke-width: 5; }
+.pl__banner { stroke: var(--pink); stroke-width: 7; }
+.pl__g3 { font-family: var(--f-display); font-size: 16px; fill: var(--cream); stroke: #13061f; stroke-width: 3; paint-order: stroke fill; }
+.pl__craft path { fill: #13061f; stroke: var(--cream); stroke-width: 2.5; stroke-linejoin: round; }
+.pl__craft { transform-box: view-box; transform-origin: 428px 300px; animation: plCraft 6s ease-in-out infinite; }
+@keyframes plCraft { 0%, 100% { transform: rotate(-8deg) translateY(2px); } 50% { transform: rotate(7deg) translateY(-4px); } }
+.pl__frame { fill: none; stroke: rgba(255, 246, 236, 0.3); stroke-width: 2; }

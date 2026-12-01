@@ -1,0 +1,80 @@
+/* v3 pinned mission list, v1 Vice Sunset theme */
+.ml { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(30, 12, 52, 0.94), rgba(11, 6, 20, 0.96) 40%, rgba(11, 6, 20, 0.96) 80%, rgba(42, 15, 74, 0.94)); border-top: 1px solid rgba(255, 122, 61, 0.22); }
+.ml::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 246, 236, 0.022) 0 1px, transparent 1px 3px); }
+.ml__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: 34% 1fr;
+  background: radial-gradient(60% 50% at 8% 95%, rgba(255, 122, 61, 0.12), transparent 70%), radial-gradient(70% 60% at 80% 55%, rgba(232, 70, 111, 0.08), transparent 70%); }
+
+/* left: section label + rolling counter */
+.ml__left { position: relative; z-index: 1; padding: 96px 0 0 calc(var(--pad) + 10px); }
+.ml__kicker { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.ml__tick { width: 36px; height: 2px; background: var(--sunset-x); }
+.ml__head { margin: 10px 0 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 0.9; text-transform: uppercase; color: var(--cream); }
+.ml__head .script { margin-left: 10px; font-size: 0.55em; color: var(--pink); text-transform: none; display: inline-block; transform: rotate(-6deg); }
+.ml__counter { position: absolute; left: calc(var(--pad) + 10px); top: calc(var(--cTop, 300px) + 30px); }
+.ml__count { position: relative; display: flex; font-size: clamp(150px, 16vw, 280px); line-height: 1.08; width: max-content; color: var(--cream); filter: drop-shadow(0 4px 0 #13061f); }
+.ml__g, .ml__strip span { background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ml__total { position: absolute; top: -0.1em; right: -3.4em; font-size: 14px; letter-spacing: 0.08em; color: var(--muted); -webkit-text-fill-color: var(--muted); }
+.ml__digit { display: inline-block; height: 1.08em; overflow: hidden; }
+.ml__strip { display: grid; transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1); will-change: transform; }
+.ml__strip span { height: 1.08em; display: block; }
+.ml__dashes { display: flex; gap: 10px; margin-top: 28px; }
+.ml__dashes i { width: 28px; height: 3px; background: rgba(255, 246, 236, 0.16); transition: background 0.45s ease; }
+.ml__dashes i.on { background: var(--sunset-x); }
+
+/* right: list */
+.ml__right { position: relative; z-index: 1; padding-right: calc(var(--pad) + 6px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 72px, #000 150px, #000 calc(100% - 70px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, transparent 72px, #000 150px, #000 calc(100% - 70px), transparent 100%); }
+.ml__list { list-style: none; margin: 0; padding: 0; transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1); will-change: transform; }
+.ml__row { position: relative; padding: 24px 0 28px; border-bottom: 1px solid var(--line); }
+.ml__line { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--sunset-x); transform: scaleX(0); transform-origin: left; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.ml__row.is-on .ml__line { transform: scaleX(1); }
+.ml__num { display: block; font-size: 12px; letter-spacing: 0.12em; color: rgba(255, 246, 236, 0.5); margin-bottom: 10px; }
+.ml__num em { display: none; font-style: normal; }
+.ml__title { position: relative; margin: 0; }
+.ml__title::before { content: ''; position: absolute; left: 0; top: 10%; width: 4px; height: 80%; background: var(--sunset); box-shadow: 0 0 14px rgba(255, 61, 139, 0.6); transform: scaleY(0); transform-origin: top; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s; }
+.ml__row.is-on .ml__title::before { transform: scaleY(1); }
+.ml__title button { all: unset; cursor: pointer; display: inline-block; font-family: var(--f-display); font-size: clamp(44px, 4.2vw, 72px); line-height: 1; text-transform: uppercase; color: var(--cream); opacity: 0.32; transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s; }
+.ml__row:hover .ml__title button { opacity: 0.6; }
+.ml__row.is-on .ml__title button { opacity: 1; transform: translateX(30px); text-shadow: 0 3px 0 #13061f; }
+.ml__row.is-on .ml__title button:hover { color: var(--gold); }
+.ml__title button:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
+.ml__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+.ml__row.is-on .ml__body { grid-template-rows: 1fr; }
+.ml__inner { min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 3vw, 48px); align-items: start; opacity: 0; transform: translateY(14px); transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.ml__row.is-on .ml__inner { opacity: 1; transform: none; transition: opacity 0.45s ease 0.15s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s; }
+.ml__copy { padding: 18px 0 0 30px; }
+.ml__code { margin: 0 0 12px; font-size: clamp(26px, 2.4vw, 36px); line-height: 1; color: var(--pink); transform: rotate(-4deg); transform-origin: left; }
+.ml__blurb { margin: 0; max-width: 32ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.55; color: rgba(255, 246, 236, 0.8); }
+.ml__vis { all: unset; cursor: pointer; display: block; margin-top: 16px; border-radius: 14px; overflow: hidden; aspect-ratio: 600 / 380; background: rgba(11, 6, 20, 0.6); border: 1px solid rgba(255, 246, 236, 0.12); transition: border-color 0.3s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.ml__vis:hover { border-color: rgba(255, 197, 107, 0.6); transform: translateY(-3px); }
+.ml__soon { height: 100%; display: grid; place-items: center; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+
+/* static: phones and reduced motion, every mission open */
+.ml--static .ml__pin { position: relative; height: auto; overflow: visible; display: block; padding: 84px var(--pad) 70px; }
+.ml--static .ml__left { padding: 0 0 20px; }
+.ml--static .ml__right { padding-right: 0; -webkit-mask-image: none; mask-image: none; }
+.ml--static .ml__row { padding: 20px 18px 22px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(26, 11, 46, 0.6); }
+.ml--static .ml__line { display: none; }
+.ml--static .ml__num { margin-bottom: 6px; }
+.ml--static .ml__num em { display: inline; margin-left: 4px; }
+.ml--static .ml__title::before { left: -18px; }
+.ml--static .ml__row .ml__title button { opacity: 1; transform: none; font-size: clamp(40px, 11vw, 56px); }
+.ml--static .ml__inner { grid-template-columns: 1fr; gap: 0; }
+.ml--static .ml__copy { padding: 10px 0 0; }
+.ml--static .ml__blurb { max-width: none; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .ml__list, .ml__strip, .ml__body, .ml__inner, .ml__line, .ml__title button { transition: none !important; } }
+.ml__horizon { position: relative; z-index: 2; background: rgba(11, 6, 20, 0.5); } .ml__horizon .horizon { margin: 0; }
+
+/* v1 section head in the left column (same classes as the rest of the homepage), sized to fit */
+.ml__sechead { margin-bottom: 0; gap: 10px; }
+.ml__sechead .sec-head__title { font-size: clamp(48px, 5.4vw, 92px); line-height: 0.9; text-transform: uppercase; }
+.ml__sechead .sec-head__hud { max-width: 90px; }
+/* GTA status line under each open mission */
+.ml__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 0; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.ml__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: blink 1.6s steps(2) infinite; }
+.ml__status span { display: inline-flex; gap: 6px; align-items: center; }
+.ml__status b { font-weight: 400; color: var(--gold); letter-spacing: 2px; }
+.ml__status em { font-style: normal; color: rgba(255, 246, 236, 0.2); letter-spacing: 2px; margin-left: -6px; }
+/* visual: v1 corner brackets + hard offset shadow like the mission pages */
+.ml__vis.frame { overflow: visible; }
+.ml__vis.frame > * { border-radius: 10px; overflow: hidden; }
+.ml__vis { box-shadow: 10px 10px 0 rgba(255, 61, 139, 0.28); }

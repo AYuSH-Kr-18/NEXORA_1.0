@@ -4,6 +4,7 @@ import { fest } from '../data/event.js'
 import { now, isFrozen, frozenT, T, shouldPlayIntro, markIntroSeen, reducedMotion } from '../lib/clock.js'
 import { setIntro } from '../lib/intro.js'
 import FluidCanvas from './FluidCanvas.jsx'
+import { bgMode } from './SilkCanvas.jsx'
 import Loader from './Loader.jsx'
 import Palms from './Palms.jsx'
 import { unlock } from '../lib/achievements.js'
@@ -55,7 +56,7 @@ export default function Hero() {
 
   return (
     <section className={`hero ${hudIn ? 'is-in' : ''}`} ref={heroRef} aria-label={`${fest.name} ${fest.year}`}>
-      <FluidCanvas intro={intro && !skipped} revealed={tt >= T.revealStart} />
+      {bgMode() !== 'silk' && <FluidCanvas intro={intro && !skipped} revealed={tt >= T.revealStart} />}
       {intro && tt < T.loaderOut + 400 && <Loader t={tt} onSkip={skip} />}
 
       {new URLSearchParams(location.search).get('bg') !== 'b' && <Palms className={tt >= T.revealEnd - 300 ? 'is-in' : ''} />}
