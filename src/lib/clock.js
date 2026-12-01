@@ -13,9 +13,9 @@ export function shouldPlayIntro() {
   if (params.get('intro') === '0') return false
   if (params.get('intro') === '1' || isFrozen) return true
   if (location.pathname !== '/') return false // deep links skip the intro
-  try { return !sessionStorage.getItem('tg27.introSeen') } catch { return true }
+  try { return !localStorage.getItem('nexora.muralSeen') } catch { return true }
 }
-export function markIntroSeen() { try { sessionStorage.setItem('tg27.introSeen', '1') } catch {} }
+export function markIntroSeen() { try { localStorage.setItem('nexora.muralSeen', '1') } catch {} }
 
 // Intro phases (ms). Shared by the loader DOM and the WebGL reveal.
 export const T = {

@@ -1,9 +1,10 @@
 // ============================================================================
 //  Hero background: a code-built 3D beach city at sunset (Three.js).
 //  Scroll flies the camera from above the sea down onto a palm-lined neon
-//  boulevard; the pointer tilts the camera. No models, no textures from disk.
+//  boulevard; the pointer tilts the camera. Blender facades occupy the existing boulevard lots.
 // ============================================================================
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
@@ -11,7 +12,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const SUN = new THREE.Vector3(-0.42, 0.045, -1).normalize() // low sun, ahead-left over the sea
-const FOG = new THREE.Color('#9c3a68')
+const FOG = new THREE.Color('#867484')
 const FOG_NEAR = 120, FOG_FAR = 1900
 const SHORE = -34 // land starts at x > SHORE, sea is to the left
 // beachfront hotel paints: flamingo, mint, peach, lilac, sky
@@ -57,15 +58,15 @@ function skyMaterial() {
       void main(){
         vec3 d = normalize(vDir);
         float h = max(d.y, 0.);
-        vec3 c = mix(vec3(1., .5, .18), vec3(.95, .16, .3), smoothstep(.0, .06, h));
-        c = mix(c, vec3(.42, .06, .32), smoothstep(.05, .18, h));
-        c = mix(c, vec3(.07, .02, .16), smoothstep(.16, .5, h));
+        vec3 c = mix(vec3(.69, .42, .31), vec3(.44, .27, .30), smoothstep(.0, .06, h));
+        c = mix(c, vec3(.21, .19, .29), smoothstep(.05, .18, h));
+        c = mix(c, vec3(.055, .085, .16), smoothstep(.16, .5, h));
         float s = max(dot(d, uSun), 0.);
         c += vec3(1., .4, .15) * pow(s, 12.) * .45 + vec3(1., .5, .3) * pow(s, 120.) * .6;
         // long streaky clouds near the horizon, lit from below
         vec2 cp = vec2(atan(d.x, -d.z) * 2.2 + uTime * .004, h * 26.);
-        float cl = smoothstep(.5, .78, fbm(cp * vec2(1., .35))) * smoothstep(.0, .03, h) * smoothstep(.34, .08, h);
-        c = mix(c, mix(vec3(.45, .08, .3), vec3(1., .62, .4), pow(s, 6.)), cl * .75);
+        float cl = smoothstep(.5, .78, fbm(cp * vec2(1., .35))) * smoothstep(.0, .03, h) * (1. - smoothstep(.08, .34, h));
+        c = mix(c, mix(vec3(.25, .21, .28), vec3(.82, .54, .40), pow(s, 6.)), cl * .75);
         // sun disc (HDR so bloom picks it up), half sunk into the sea
         float disc = smoothstep(.9987, .9989, dot(d, uSun));
         c = mix(c, vec3(3.2, 2.2, 1.2), disc * (1. - cl * .6));
@@ -91,7 +92,7 @@ function seaMaterial(uTime) {
         vec3 V = normalize(vW - cameraPosition);
         vec3 R = reflect(V, n);
         float fres = pow(1. - max(-V.y, 0.), 5.);
-        vec3 c = mix(vec3(.03, .015, .09), vec3(.8, .2, .36), fres);
+        vec3 c = mix(vec3(.025, .055, .075), vec3(.48, .33, .34), fres);
         float s = max(dot(R, uSun), 0.);
         c += vec3(3., 1.7, .8) * pow(s, 400.) + vec3(1., .45, .35) * pow(s, 22.) * .35;
         c = mix(c, uFog, fogF(length(vW - cameraPosition)));
@@ -129,18 +130,19 @@ function buildingMaterial(uTime) {
           return;
         }
         float up = clamp(vW.y / 90., 0., 1.);
-        vec3 c = mix(vec3(.05, .02, .09), vec3(.13, .04, .16), up);
-        c += vec3(1., .38, .2) * max(dot(n, uSun), 0.) * .5;         // warm sunset on sun-facing walls
+        vec3 c = mix(vec3(.028, .034, .052), vec3(.09, .095, .14), up);
+        c += vec3(.68, .39, .25) * max(dot(n, uSun), 0.) * .45;         // warm sunset on sun-facing walls
         if (n.y < .5) {
           vec2 f = abs(n.x) > .5 ? vec2(vW.z, vW.y) : vec2(vW.x, vW.y);
           vec2 cell = floor(f / vec2(2.2, 3.));
           vec2 q = fract(f / vec2(2.2, 3.));
           float win = step(.22, q.x) * step(q.x, .78) * step(.28, q.y) * step(q.y, .72) * step(2., vW.y);
           float r = hash(cell + vSeed);
-          float lit = step(.58, r) * win;
-          vec3 wc = r > .93 ? vec3(.2, 1.6, 1.7) : r > .86 ? vec3(1.9, .5, 1.2) : vec3(1.9, 1.15, .55);
+          float floorLight = hash(vec2(cell.y, vSeed));
+          float lit = step(mix(.42, .83, floorLight), r) * win;
+          vec3 wc = r > .93 ? vec3(.53, 1.15, 1.22) : r > .86 ? vec3(1.42, .64, .92) : vec3(1.65, 1.18, .78);
           c = mix(c, vec3(.03, .015, .06), win * .6);
-          c += wc * lit * (.7 + .3 * sin(uTime * .5 + r * 40.) * step(.97, r));
+          c += wc * lit * mix(.45, 1.15, floorLight) * (.93 + .07 * sin(uTime * .5 + r * 40.) * step(.97, r));
           // neon band under the roofline
           float band = step(vH - 1.4, vW.y) * step(vW.y, vH - .8) * step(.45, fract(vSeed * 3.7));
           c = mix(c, fract(vSeed * 9.1) > .5 ? vec3(2.4, .35, 1.3) : vec3(.25, 2.1, 2.2), band);
@@ -183,7 +185,7 @@ export function heroProgress(el, max = 1) {
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
-export function createVice(canvas, { getProgress, introEnd = 0 }) {
+export function createVice(canvas, { getProgress, introEnd = 0, onProgress }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.82
@@ -224,8 +226,8 @@ export function createVice(canvas, { getProgress, introEnd = 0 }) {
   road.position.set(0, 0.04, -800)
   scene.add(road)
 
-  scene.add(new THREE.HemisphereLight('#ff7aa8', '#1a0828', 0.75))
-  const sunLight = new THREE.DirectionalLight('#ffb070', 2.2)
+  scene.add(new THREE.HemisphereLight('#ced9f1', '#554044', 0.85))
+  const sunLight = new THREE.DirectionalLight('#ffcca3', 1.8)
   sunLight.position.copy(SUN).multiplyScalar(100)
   scene.add(sunLight)
 
@@ -247,6 +249,45 @@ export function createVice(canvas, { getProgress, introEnd = 0 }) {
   boxes.forEach(([x, z, w, h, d, col], i) => { bMesh.setMatrixAt(i, m4.compose(v.set(x, 0, z), q.identity(), s.set(w, h, d))); bMesh.setColorAt(i, col || black) })
   scene.add(bMesh)
 
+  let disposed = false
+  const loader = new GLTFLoader()
+  function loadBuildings(file, skyline) {
+    loader.load(import.meta.env.BASE_URL + file, ({ scene: library }) => {
+      if (disposed) {
+        library.traverse((part) => { part.geometry?.dispose(); part.material?.dispose?.() })
+        return
+      }
+      // Fit each facade inside the original block envelope. Keep the original
+      // instances visible until the replacement geometry has loaded.
+      const lots = boxes.map((box, index) => ({ box, index })).filter(({ box }) => skyline ? !box[5] : !!box[5])
+      const hidden = new THREE.Matrix4().makeScale(0, 0, 0)
+      library.updateMatrixWorld(true)
+      library.children.forEach((building, variant) => {
+        const assigned = lots.filter((_, i) => i % library.children.length === variant)
+        const bounds = new THREE.Box3().setFromObject(building)
+        const size = bounds.getSize(new THREE.Vector3())
+        const center = bounds.getCenter(new THREE.Vector3())
+        building.traverse((part) => {
+          if (!part.isMesh) return
+          // Rear towers use the original world-space window and neon shader.
+          const row = new THREE.InstancedMesh(part.geometry, skyline ? bMesh.material : part.material, assigned.length)
+          if (skyline) part.material.dispose()
+          assigned.forEach(({ box: [x, z, w, h, d] }, i) => {
+            const fit = new THREE.Matrix4().makeScale(w / size.x, h / size.y, d / size.z)
+            fit.setPosition(x - center.x * w / size.x, -bounds.min.y * h / size.y, z - center.z * d / size.z)
+            row.setMatrixAt(i, fit.multiply(part.matrixWorld))
+          })
+          scene.add(row)
+        })
+        assigned.forEach(({ index }) => bMesh.setMatrixAt(index, hidden))
+      })
+      bMesh.instanceMatrix.needsUpdate = true
+      composer.render()
+    }, undefined, (error) => console.warn('City asset unavailable', file, error))
+  }
+  loadBuildings('city-blocks.glb', false)
+  loadBuildings('skyline-towers.glb', true)
+
   // palms: both sides of the road plus a loose row on the beach
   const palmMat = new THREE.MeshLambertMaterial({ color: '#2a0d2a', side: THREE.DoubleSide })
   palmMat.onBeforeCompile = (sh) => {
@@ -263,6 +304,21 @@ export function createVice(canvas, { getProgress, introEnd = 0 }) {
     palms.setMatrixAt(i, m4.compose(v.set(x, 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), x < 0 ? rnd() * 0.8 + Math.PI : rnd() * 0.8), s.set(k, k, k)))
   })
   scene.add(palms)
+  loader.load(import.meta.env.BASE_URL + 'coastal-palm.glb', ({ scene: model }) => {
+    const tree = model.children[0]
+    tree.material.dispose()
+    if (disposed) {
+      tree.geometry.dispose()
+      return
+    }
+    palms.geometry.dispose()
+    palms.geometry = tree.geometry
+    palms.computeBoundingSphere()
+    palmMat.color.set(0xffffff)
+    palmMat.vertexColors = true
+    palmMat.needsUpdate = true
+    composer.render()
+  }, undefined, (error) => console.warn('Palm model unavailable', error))
 
   // glowing street lamps in alternating pink / teal
   const lampPos = []
@@ -280,7 +336,7 @@ export function createVice(canvas, { getProgress, introEnd = 0 }) {
   // ---- post: bloom makes the neon, windows and sun glow
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }))
   composer.addPass(new RenderPass(scene, camera))
-  const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.55, 0.5, 1.05)
+  const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.26, 0.32, 1.1)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
 
@@ -297,8 +353,9 @@ export function createVice(canvas, { getProgress, introEnd = 0 }) {
 
   let lastT = 0
   function place(t) {
-    const k = 1 - Math.exp(-Math.min(0.1, Math.max(0, t - lastT)) * 5); lastT = t // frame-rate independent ease
+    const k = 1 - Math.exp(-Math.min(0.1, Math.max(0, t - lastT)) * 8); lastT = t // frame-rate independent ease
     p += (getProgress() - p) * k
+    onProgress?.(p) // the hero text is painted from this same eased value, in this same frame, so text and city never drift apart
     const pc = Math.min(1, p), drive = Math.max(0, p - 1)
     const e = pc < 0.5 ? 2 * pc * pc : 1 - (-2 * pc + 2) ** 2 / 2
     path.getPoint(e, pos); look.getPoint(e, tgt)
@@ -338,6 +395,7 @@ export function createVice(canvas, { getProgress, introEnd = 0 }) {
     renderAt(ms) { p = getProgress(); lastT = ms / 1000; draw(ms / 1000) },
     resize,
     destroy() {
+      disposed = true
       running = false; cancelAnimationFrame(raf)
       removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', kick)
       renderer.dispose(); composer.dispose()

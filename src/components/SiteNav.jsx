@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { fest } from '../data/event.js'
+import wordmark from '../../nexora-loading/assets/nexora-neon-logo.webp'
+import raiotLogo from '../../nexora-loading/assets/raiot-logo.png'
 import { useIntro } from '../lib/intro.js'
 import './sitenav.css'
 
@@ -31,8 +32,10 @@ export default function SiteNav() {
   return (
     <header className={`sitenav ${hud ? 'is-in' : ''} ${open ? 'is-open' : ''}`}>
       <div className="sitenav__left hud-item" style={{ '--d': 0 }}>
-        <Link to="/" className="sitenav__brand" aria-label={`${fest.name} home`}>
-          <span className="display">{fest.name}</span><span className="script">{fest.version}</span>
+        <Link to="/" className="sitenav__brand" aria-label="NEXORA X RAIoT home">
+          <img className="sitenav__wordmark" src={wordmark} alt="" width="1508" height="617" />
+          <span aria-hidden="true">X</span>
+          <img className="sitenav__partner" src={raiotLogo} alt="" width="249" height="300" />
         </Link>
         <div className="sitenav__progress" aria-hidden="true">
           <div className="sitenav__bar"><i style={{ width: pct + '%' }} /></div>

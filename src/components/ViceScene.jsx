@@ -5,13 +5,13 @@ import './vice.css'
 
 // Fixed full-screen 3D city behind the page. Falls back to a CSS sunset without
 // WebGL, and to a still frame (redrawn on scroll) when the user prefers reduced motion.
-export default function ViceScene({ heroRef, intro, revealed }) {
+export default function ViceScene({ heroRef, intro, revealed, onProgress }) {
   const ref = useRef(null)
   const [ok, setOk] = useState(true)
   useEffect(() => {
     let city = null
     const getProgress = () => heroProgress(heroRef.current, 3)
-    try { city = createVice(ref.current, { getProgress, introEnd: intro ? T.done : 0 }) } catch (e) { console.warn('WebGL fallback', e) }
+    try { city = createVice(ref.current, { getProgress, introEnd: intro ? T.done : 0, onProgress }) } catch (e) { console.warn('WebGL fallback', e) }
     if (!city) { setOk(false); return }
     const still = isFrozen || reducedMotion
     const onResize = () => { city.resize(); if (still) city.renderAt(frozenT ?? 9000) }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { location, venues, events } from '../../data/event.js'
-import { HorizonBreak, SectionHead } from './common.jsx'
+import { SectionHead } from './common.jsx'
 
 const blipColor = (id) => {
   const evs = events.filter((e) => e.venue === id)
@@ -85,7 +85,6 @@ export default function Venue() {
   const [active, setActive] = useState('esports-arena')
   return (
     <section id="venue" className="sec venue">
-      <HorizonBreak seed={43} />
       <div className="wrap">
         <SectionHead kicker="Location" title="Set your" script="waypoint" />
         <div className="venue__grid">

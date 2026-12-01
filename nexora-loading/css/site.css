@@ -1,0 +1,110 @@
+/* Minimal NEXO landing page the loader hands off to. Replace with your real site. */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(70% 50% at 80% 0%, rgba(155, 77, 255, .16), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(25, 200, 255, .1), transparent 70%),
+    var(--nx-black);
+  color: #f3efff;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+a { color: inherit; text-decoration: none; }
+
+/* entrance: content is fully laid out underneath the loader (no layout shift), only revealed */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity .9s ease, transform 1.1s var(--nx-ease);
+  transition-delay: calc(.25s + var(--d, 0) * 90ms);
+}
+.nexo-ready [data-reveal] { opacity: 1; transform: none; }
+
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem clamp(1rem, 4vw, 3rem);
+}
+/* NEXORA / RAIoT lockup, top-left */
+.site-brand { display: flex; align-items: center; gap: clamp(.6rem, 1.6vw, 1rem); }
+.site-brand-nexora { display: block; width: clamp(110px, 16vw, 160px); height: auto; }
+.site-brand-sep {
+  width: 2px;
+  height: clamp(28px, 4vw, 40px);
+  background: linear-gradient(var(--nx-cyan), var(--nx-magenta));
+  transform: skewX(-18deg);
+  border-radius: 1px;
+}
+.site-brand .raiot-mark { height: clamp(52px, 6vw, 72px); }
+.site-brand .raiot-mark b { font-size: clamp(1rem, 2vw, 1.35rem); }
+.site-nav { display: flex; align-items: center; gap: clamp(.8rem, 3vw, 2rem); font-family: var(--nx-display); letter-spacing: .18em; text-transform: uppercase; font-size: .85rem; }
+.site-nav a:not(.site-btn):hover { color: var(--nx-cyan); }
+
+.hero {
+  min-height: calc(82vh - 80px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 4rem clamp(1rem, 5vw, 3rem);
+}
+.hero-kicker { margin: 0 0 1rem; font-family: var(--nx-marker); color: var(--nx-orange); letter-spacing: .2em; text-transform: uppercase; }
+.hero-title {
+  margin: 0;
+  font-family: var(--nx-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 8.5vw, 6.5rem);
+  line-height: .98;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  max-width: 14ch;
+}
+.hero-title span {
+  background: linear-gradient(100deg, var(--nx-cyan), var(--nx-purple) 45%, var(--nx-magenta) 70%, var(--nx-orange));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { margin: 1.2rem 0 2rem; color: rgba(243, 239, 255, .7); font-size: clamp(1rem, 2.2vw, 1.2rem); }
+.hero-cta { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; }
+
+.site-btn {
+  display: inline-block;
+  padding: .85em 1.6em;
+  font-family: var(--nx-display);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  font-size: .9rem;
+  background: linear-gradient(100deg, var(--nx-purple), var(--nx-magenta));
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  transition: filter .2s ease;
+}
+.site-btn:hover { filter: brightness(1.2); }
+.site-btn--ghost { background: rgba(255, 255, 255, .08); }
+.site-nav .site-btn { padding: .6em 1.3em; font-size: .8rem; }
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.panel {
+  padding: 1.6rem;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .03);
+}
+.panel h2 { margin: 0 0 .5rem; font-family: var(--nx-display); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
+.panel p { margin: 0; color: rgba(243, 239, 255, .6); }
+
+.site-footer { padding: 2rem; text-align: center; font-size: .8rem; letter-spacing: .2em; color: rgba(255, 255, 255, .4); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transition-duration: .3s; transform: none; }
+}
+
+/* phones: make room for the NEXORA / RAIoT lockup */
+@media (max-width: 480px) {
+  .site-header { padding-inline: .9rem; }
+  .site-brand-nexora { width: 96px; }
+  .site-brand .raiot-mark { height: 46px; }
+  .site-nav { gap: .9rem; font-size: .72rem; }
+  .site-nav a[href="#world"] { display: none; }
+}

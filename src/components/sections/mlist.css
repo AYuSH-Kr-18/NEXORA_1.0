@@ -62,7 +62,6 @@
 .ml--static .ml__copy { padding: 10px 0 0; }
 .ml--static .ml__blurb { max-width: none; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .ml__list, .ml__strip, .ml__body, .ml__inner, .ml__line, .ml__title button { transition: none !important; } }
-.ml__horizon { position: relative; z-index: 2; background: rgba(11, 6, 20, 0.5); } .ml__horizon .horizon { margin: 0; }
 
 /* v1 section head in the left column (same classes as the rest of the homepage), sized to fit */
 .ml__sechead { margin-bottom: 0; gap: 10px; }

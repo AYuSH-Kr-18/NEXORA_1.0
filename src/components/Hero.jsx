@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fest } from '../data/event.js'
-import { now, isFrozen, frozenT, T, shouldPlayIntro, markIntroSeen, reducedMotion } from '../lib/clock.js'
+import { now, isFrozen, frozenT, T, shouldPlayIntro, reducedMotion } from '../lib/clock.js'
 import { setIntro } from '../lib/intro.js'
 import ViceScene from './ViceScene.jsx'
 import { heroProgress } from '../gl/vice.js'
+import wordmark from '../../nexora-loading/assets/nexora-neon-logo.webp'
 import Loader from './Loader.jsx'
 import { unlock } from '../lib/achievements.js'
 import './hero.css'
+
+// where each fact frame is fully on screen, as hero progress 0..1 (all five done by ~0.7, before the briefing slides in)
+const chapAt = (i) => 0.17 + i * 0.115
+const HOLD_MS = 700 // a beat to read a frame, short enough not to feel stuck
 
 function useCountdown(iso, frozen) {
   const target = new Date(iso).getTime()
@@ -20,7 +25,7 @@ function useCountdown(iso, frozen) {
 }
 
 export default function Hero() {
-  const [intro] = useState(() => shouldPlayIntro() && !reducedMotion)
+  const [intro] = useState(() => isFrozen && shouldPlayIntro() && !reducedMotion)
   const [t, setT] = useState(() => (intro ? (isFrozen ? frozenT : 0) : 1e9))
   const [skipped, setSkipped] = useState(false)
   const heroRef = useRef(null)
@@ -38,7 +43,6 @@ export default function Hero() {
   const tt = skipped ? 1e9 : t
   const hudIn = tt >= T.hudStart
   useEffect(() => { setIntro({ playing: tt < T.done, hud: hudIn }) }, [hudIn, tt < T.done])
-  useEffect(() => { if (tt >= T.done) markIntroSeen() }, [tt >= T.done])
   useEffect(() => () => setIntro({ playing: false, hud: true }), [])
   useEffect(() => {
     document.body.style.overflow = tt < T.hudStart ? 'hidden' : ''
@@ -47,34 +51,72 @@ export default function Hero() {
 
   // scroll: the hero is a tall track; --p (0..1) drives the title, and each fact
   // gets its own moment on screen while the camera drives into the city
+  const paintRef = useRef(null)
   useEffect(() => {
     const el = heroRef.current
-    const on = () => {
-      const p = heroProgress(el)
+    let driven = false // true once the 3D scene paints us from its eased camera progress
+    const paint = (p) => {
+      p = Math.min(1, p)
       el.style.setProperty('--p', p.toFixed(4))
       chapRefs.current.forEach((c, i) => {
         if (!c) return
-        const d = p - (0.17 + i * 0.115) // all five done by ~0.7, before the next section slides in
+        const d = p - chapAt(i)
         c.style.opacity = Math.min(1, Math.max(0, (0.075 - Math.abs(d)) / 0.03)).toFixed(3)
         c.style.setProperty('--d', d.toFixed(4))
       })
-      if (p > 0.8) unlock('tour')
     }
+    paintRef.current = (p) => { driven = true; paint(p) }
+    // without WebGL (or with reduced motion) nothing else paints, so follow the scroll directly
+    const on = () => { const p = heroProgress(el); if (!driven) paint(p); if (p > 0.8) unlock('tour') }
     on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on) }
   }, [])
 
-  const skip = () => { setSkipped(true); markIntroSeen() }
+  // gentle scroll locks: user scrolling that crosses a fact frame (or the briefing) stops there for HOLD_MS.
+  // Only real wheel / touch / key input arms it, so nav links and "View missions" glide straight past.
+  useEffect(() => {
+    if (reducedMotion || isFrozen) return
+    const el = heroRef.current
+    const stops = () => {
+      const span = el.offsetHeight - innerHeight, top = el.getBoundingClientRect().top + scrollY
+      const ys = chapRefs.current.map((_, i) => Math.round(top + chapAt(i) * span))
+      const brief = document.querySelector('.briefing__inner')
+      if (brief) ys.push(Math.round(brief.getBoundingClientRect().top + scrollY - innerHeight * 0.2))
+      return ys
+    }
+    let prev = scrollY, held = null, holdUntil = 0, lastInput = -1e9
+    const holding = () => performance.now() < holdUntil
+    const onScroll = () => {
+      const y = scrollY
+      if (holding()) { if (Math.abs(y - held) > 1) scrollTo({ top: held, behavior: 'instant' }); return }
+      if (performance.now() - lastInput < 300) {
+        const hit = stops().find((s) => s !== held && (prev < s ? y >= s : prev > s && y <= s))
+        if (hit != null) { held = hit; holdUntil = performance.now() + HOLD_MS; prev = hit; scrollTo({ top: hit, behavior: 'instant' }); return }
+      }
+      if (held != null && Math.abs(y - held) > 60) held = null
+      prev = y
+    }
+    const input = (e) => { lastInput = performance.now(); if (holding() && e.cancelable && e.type !== 'keydown') e.preventDefault() }
+    const onKey = (e) => { if (!/input|textarea|select/i.test(e.target.tagName)) { lastInput = performance.now(); if (holding() && /Arrow|Page| /.test(e.key)) e.preventDefault() } }
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('wheel', input, { passive: false }); addEventListener('touchmove', input, { passive: false }); addEventListener('keydown', onKey)
+    return () => {
+      removeEventListener('scroll', onScroll)
+      removeEventListener('wheel', input); removeEventListener('touchmove', input); removeEventListener('keydown', onKey)
+    }
+  }, [])
+
+  const skip = () => { setSkipped(true) }
 
   return (
     <section className={`hero ${hudIn ? 'is-in' : ''}`} ref={heroRef} aria-label={`${fest.name} ${fest.version}`}>
-      <ViceScene heroRef={heroRef} intro={intro && !skipped} revealed={tt >= T.revealStart} />
+      <ViceScene heroRef={heroRef} intro={intro && !skipped} revealed={tt >= T.revealStart} onProgress={(p) => paintRef.current?.(p)} />
       {intro && tt < T.loaderOut + 400 && <Loader t={tt} onSkip={skip} />}
 
       <div className="hero__stage">
         <div className="hero__inner">
           <h1 className="hero__title">
-            <span className="hero__line display">{fest.name.split('').map((c, i) => <span key={i} style={{ '--i': i }}>{c}</span>)}</span>
+            <span className="hero__line"><span style={{ '--i': 0 }}><img className="hero__wordmark" src={wordmark} alt={fest.name} width="1508" height="617" /></span></span>
             <span className="hero__line hero__line--ver display">{fest.version.split('').map((c, i) => <span key={i} style={{ '--i': i + 6 }}>{c}</span>)}</span>
             <span className="hero__script script">{fest.edition}</span>
           </h1>
