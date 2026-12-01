@@ -80,7 +80,8 @@ function MissionList({ g, list, staticMode }) {
       const inside = scrollY >= top - 2 && scrollY <= top + len + 2
       // keep swallowing input while gliding or while a trackpad's momentum is still arriving
       if (now < lockUntil || (now - lastInput < 140 && animating)) {
-        if (inside) { lastInput = now; lockUntil = Math.max(lockUntil, Math.min(now + 140, lockUntil + 600)); return true }
+        // `animating` covers the entry glide from outside the list: native scroll must not fight it (that was the jitter)
+        if (inside || animating) { lastInput = now; lockUntil = Math.max(lockUntil, Math.min(now + 140, lockUntil + 600)); return true }
         return false
       }
       lastInput = now
