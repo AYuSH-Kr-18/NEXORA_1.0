@@ -4,8 +4,15 @@
 .hud-item { opacity: 0; transform: translateY(-8px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
 .sitenav.is-in .hud-item { opacity: 1; transform: none; }
 .sitenav__left { display: grid; gap: 8px; }
-.sitenav__brand { display: inline-flex; align-items: baseline; gap: 4px; text-decoration: none; font-size: 22px; line-height: 1; }
-.sitenav__brand .script { font-size: 22px; color: var(--pink); transform: translateY(2px); }
+.sitenav__brand { display: inline-flex; align-items: center; gap: 8px; width: fit-content; text-decoration: none; white-space: nowrap; }
+.sitenav__wordmark {
+  filter: url('../../nexora-loading/assets/sunset-ink.svg?no-inline#ink');
+  display: block;
+  width: clamp(90px, 11vw, 140px);
+  height: auto;
+}
+.sitenav__brand .sitenav__partner { width: auto; height: clamp(32px, 4.3vw, 54px); }
+.sitenav__brand span { font-size: clamp(12px, 1.4vw, 18px); font-weight: 700; }
 .sitenav__progress { display: grid; gap: 4px; }
 .sitenav__bar { width: 200px; height: 8px; border: 1px solid var(--line-strong); padding: 1px; }
 .sitenav__bar i { display: block; height: 100%; background: var(--sunset-x); transition: width 0.15s linear; }
@@ -21,4 +28,11 @@
   .sitenav__links { order: 3; width: 100%; display: none; flex-direction: column; gap: 0; background: rgba(11, 6, 20, 0.96); border: 1px solid var(--line); }
   .sitenav.is-open .sitenav__links { display: flex; }
   .sitenav__links a { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+}
+
+@media (max-width: 390px) {
+  .sitenav { column-gap: 6px; }
+  .sitenav__cta { gap: 4px; }
+  .sitenav__cta .btn { padding-inline: 7px; }
+  .sitenav__brand { gap: 4px; }
 }

@@ -84,17 +84,6 @@ export function Skyline({ seed = 7, className = '' }) {
   )
 }
 
-// a sunset horizon strip used as a break between sections
-export function HorizonBreak({ seed }) {
-  return (
-    <div className="horizon" aria-hidden="true">
-      <div className="horizon__sky" />
-      <div className="horizon__sun" />
-      <Skyline seed={seed} />
-    </div>
-  )
-}
-
 // small HUD glyph per mission category
 export function MissionGlyph({ type }) {
   return type === 'gaming' ? (

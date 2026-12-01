@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { raise } from '../../lib/wanted.js'
 import { events } from '../../data/event.js'
 import { useMissionNav } from '../Transition.jsx'
-import { HorizonBreak } from './common.jsx'
 import OfficialArt from '../cards/OfficialArt.jsx'
 import { RoboTrack, BgmiMap, FreeFireBooyah, PlaneCockpit } from '../cards/visuals.jsx'
 import './mlist.css'
@@ -25,6 +24,7 @@ const VIS = { bgmi: BgmiMap, freefire: FreeFireBooyah, 'robo-race': RoboTrack, '
 const OFFICIAL = new Set(['bgmi', 'freefire']) // official art when /official/<id>.jpg exists
 const pad = (n) => String(n).padStart(2, '0')
 const STEP = 0.9 // viewport heights of scroll per mission
+const HOLD_MS = 700 // pause on each mission after it arrives, same beat as the hero frames
 
 function useStatic() {
   const get = () => innerWidth <= 760 || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -47,7 +47,7 @@ function MissionList({ g, list, staticMode }) {
     if (staticMode) return
     const range = () => { const r = secRef.current; return { top: r.getBoundingClientRect().top + scrollY, len: r.offsetHeight - innerHeight } }
     const yOf = (i) => { const { top, len } = range(); return top + (i / (N - 1)) * len }
-    let raf = 0, anim = 0, animating = false, lockUntil = 0, lastInput = 0, idle = 0
+    let raf = 0, anim = 0, animating = false, lockUntil = 0, idle = 0
     const update = () => {
       const { top, len } = range(), p = (scrollY - top) / len
       setActive(Math.min(N - 1, Math.max(0, Math.round(p * (N - 1)))))
@@ -72,18 +72,15 @@ function MissionList({ g, list, staticMode }) {
         if (k < 1) anim = requestAnimationFrame(step); else animating = false
       }
       anim = requestAnimationFrame(step)
-      lockUntil = performance.now() + ms + 80
+      lockUntil = performance.now() + ms + HOLD_MS
     }
     // dir: +1 next, -1 previous. Returns true when the list handled (and so blocks) the input.
     const move = (dir) => {
       const { top, len } = range(), now = performance.now()
       const inside = scrollY >= top - 2 && scrollY <= top + len + 2
-      // keep swallowing input while gliding or while a trackpad's momentum is still arriving
-      if (now < lockUntil || (now - lastInput < 140 && animating)) {
-        if (inside) { lastInput = now; lockUntil = Math.max(lockUntil, Math.min(now + 140, lockUntil + 600)); return true }
-        return false
-      }
-      lastInput = now
+      // fixed-length lock (glide + HOLD_MS): input is swallowed, never extends it. Extending it on every event
+      // kept fast scrolling stuck on one mission. `animating` covers the entry glide from outside the list.
+      if (now < lockUntil) return inside || animating
       if (!inside) {
         // entering from above or below: lock onto the first / last mission
         const vh = innerHeight
@@ -199,7 +196,6 @@ export default function Missions() {
   }, [])
   return (
     <>
-      <div className="ml__horizon"><HorizonBreak seed={19} /></div>
       {GROUPS.map((g) => <MissionList key={g.id} g={g} list={events.filter((e) => e.category === g.cat)} staticMode={staticMode} />)}
     </>
   )
